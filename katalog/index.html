@@ -16,6 +16,16 @@
   </header>
 
   <main class="wrap">
+    <!-- Banner sambutan di atas katalog. Nama dan logo kedai
+         diisi dari database (loadGerai di app.js). -->
+    <section class="hero">
+      <img id="heroLogo" class="hero-logo hidden" alt="Logo kedai">
+      <div class="hero-text">
+        <h1 id="heroNama">Selamat datang di FunBRAD</h1>
+        <p>Pilih menu favoritmu dan pesan langsung dari meja.</p>
+      </div>
+    </section>
+
     <section id="alertBox" class="alert hidden"></section>
 
     <section>
@@ -38,10 +48,6 @@
         <span>Perkiraan subtotal</span>
         <strong id="cartSubtotal">Rp0</strong>
       </div>
-      <p class="catatan">
-        Total resmi (termasuk diskon dan pajak, bila ada) dihitung
-        server dan ditampilkan pada halaman konfirmasi.
-      </p>
 
       <form id="checkoutForm">
         <label>Nama Anda (wajib)
@@ -81,6 +87,18 @@
     Pesanan dari halaman ini hanya berlaku di area kedai.
     Simpan nomor pesanan Anda dan sebutkan di kasir.
   </footer>
+
+  <!-- Bar keranjang melayang (khusus HP): muncul begitu ada isi
+       keranjang, ketuk untuk lompat ke panel keranjang di bawah. -->
+  <div id="cartBar" class="cart-bar hidden">
+    <div class="cart-bar-info">
+      <strong id="cartBarCount">0 item</strong>
+      <span id="cartBarTotal">Rp0</span>
+    </div>
+    <button id="cartBarBtn" class="cart-bar-btn" type="button">
+      Lihat Keranjang
+    </button>
+  </div>
 
   <script src="assets/config.js"></script>
   <script src="assets/app.js"></script>

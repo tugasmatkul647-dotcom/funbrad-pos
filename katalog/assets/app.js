@@ -70,11 +70,17 @@
       .then(function (rows) {
         if (!rows || !rows.length) return;
         var g = rows[0];
-        if (g.nama) el('namaKedai').textContent = g.nama;
+        if (g.nama) {
+          el('namaKedai').textContent = g.nama;
+          el('heroNama').textContent = 'Selamat datang di ' + g.nama;
+        }
         if (g.url_logo) {
           var img = el('logoKedai');
           img.src = g.url_logo;
           img.classList.remove('hidden');
+          var hero = el('heroLogo');
+          hero.src = g.url_logo;
+          hero.classList.remove('hidden');
         }
       })
       .catch(function () { /* header memakai nama bawaan */ });
@@ -149,12 +155,15 @@
           : '<div class="tanpa-foto">FunBRAD</div>') +
         '<div class="body"><h3></h3>' +
         '<div class="harga"></div>' +
+        (p.deskripsi ? '<div class="deskripsi"></div>' : '') +
         (out ? '<div class="stok-out">Stok habis</div>' : '') +
         '<button class="add-btn"' + (out ? ' disabled' : '') +
         '>' + (out ? 'Habis' : '+ Tambah') + '</button></div>';
       card.querySelector('h3').textContent = p.nama;
       card.querySelector('.harga').textContent =
         rp.format(p.harga_jual);
+      var desc = card.querySelector('.deskripsi');
+      if (desc) desc.textContent = p.deskripsi;
       var btn = card.querySelector('.add-btn');
       if (!out) {
         btn.onclick = function () {
@@ -211,6 +220,14 @@
       box.appendChild(row);
     });
     el('cartSubtotal').textContent = rp.format(subtotal);
+    // Bar keranjang melayang (HP): jumlah item + total, muncul
+    // begitu keranjang berisi.
+    var count = entries.reduce(function (n, e) {
+      return n + e.jumlah;
+    }, 0);
+    el('cartBarCount').textContent = count + ' item';
+    el('cartBarTotal').textContent = rp.format(subtotal);
+    el('cartBar').classList.toggle('hidden', count === 0);
     simpanKeranjang();
   }
 
@@ -303,6 +320,12 @@
       btn.textContent = 'Kirim pesanan';
     });
   });
+
+  el('cartBarBtn').onclick = function () {
+    el('cartPanel').scrollIntoView({
+      behavior: 'smooth', block: 'start'
+    });
+  };
 
   loadGerai();
   loadCatalog();

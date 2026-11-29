@@ -6,6 +6,7 @@
   --brown: #8A4932;
   --bg: #FFFBF5;
   --error: #B3261E;
+  --garis: #EFE6D4;
 }
 * { box-sizing: border-box; }
 body {
@@ -20,51 +21,77 @@ body {
   align-items: center;
   background: var(--navy); color: var(--cream);
   padding: 12px 16px;
+  box-shadow: 0 2px 12px rgba(5, 28, 69, .25);
 }
 .brand {
   display: flex; align-items: center; gap: 10px;
   font-weight: 800; font-size: 20px; letter-spacing: .5px;
 }
 .brand-logo {
-  width: 36px; height: 36px; object-fit: cover;
-  border-radius: 8px; background: var(--cream);
+  width: 38px; height: 38px; object-fit: cover;
+  border-radius: 10px; background: var(--cream);
 }
-.table-info { font-size: 13px; color: #fff; }
+.table-info { font-size: 13px; color: #fff; opacity: .9; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 16px; }
+/* Banner sambutan di atas katalog. */
+.hero {
+  display: flex; align-items: center; gap: 14px;
+  background: linear-gradient(120deg, var(--orange) 0%,
+    #FF9A3D 55%, var(--cream) 100%);
+  color: var(--navy);
+  border-radius: 20px; padding: 20px; margin-bottom: 16px;
+}
+.hero-logo {
+  width: 64px; height: 64px; object-fit: cover;
+  border-radius: 14px; background: #fff; flex-shrink: 0;
+}
+.hero-text h1 { margin: 0 0 4px; font-size: 22px; line-height: 1.25; }
+.hero-text p { margin: 0; font-size: 14px; opacity: .85; }
+@media (max-width: 719px) {
+  .hero { padding: 16px; }
+  .hero-logo { width: 52px; height: 52px; }
+  .hero-text h1 { font-size: 19px; }
+}
 .alert {
   background: #FDECEA; border-left: 4px solid var(--error);
   padding: 12px; border-radius: 8px; margin-bottom: 16px;
 }
 .hidden { display: none !important; }
 .chips {
-  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px;
+  display: flex; gap: 8px; overflow-x: auto;
+  padding-bottom: 8px; scrollbar-width: none;
 }
+.chips::-webkit-scrollbar { display: none; }
 .chip {
   border: 1px solid var(--brown); background: #fff;
   color: var(--navy); border-radius: 999px;
-  padding: 8px 14px; white-space: nowrap; cursor: pointer;
-  font-size: 14px;
+  padding: 9px 16px; white-space: nowrap; cursor: pointer;
+  font-size: 14px; font-weight: 600;
 }
 .chip.active { background: var(--orange); color: #fff;
   border-color: var(--orange); }
 .search-row input {
-  width: 100%; padding: 12px; font-size: 16px;
-  border: 1px solid #E3D5BD; border-radius: 12px;
+  width: 100%; padding: 13px 18px; font-size: 16px;
+  border: 1px solid #E3D5BD; border-radius: 999px;
   background: #fff; margin: 8px 0 16px;
+}
+.search-row input:focus {
+  outline: none; border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(253, 107, 22, .18);
 }
 .grid {
   display: grid; gap: 12px;
   grid-template-columns: repeat(2, 1fr);
 }
 @media (min-width: 720px) {
-  .grid { grid-template-columns: repeat(3, 1fr); }
+  .grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
 }
 @media (min-width: 1100px) {
   .grid { grid-template-columns: repeat(4, 1fr); }
 }
 .card {
-  background: #fff; border-radius: 16px; overflow: hidden;
-  box-shadow: 0 1px 4px rgba(5, 28, 69, .12);
+  background: #fff; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 2px 10px rgba(5, 28, 69, .08);
   display: flex; flex-direction: column;
 }
 .card img {
@@ -73,9 +100,14 @@ body {
 }
 .card .body { padding: 12px; display: flex;
   flex-direction: column; gap: 4px; flex: 1; }
-.card h3 { margin: 0; font-size: 16px; }
-.harga { color: var(--brown); font-weight: 700; }
+.card h3 { margin: 0; font-size: 15px; line-height: 1.3; }
+.harga { color: var(--brown); font-weight: 800; font-size: 15px; }
 .stok-out { color: var(--error); font-weight: 700; }
+.deskripsi {
+  font-size: 13px; color: #6B5D4F; line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
 /* Produk tanpa foto: kotak krem pengganti gambar, bukan <img> kosong. */
 .tanpa-foto {
   width: 100%; aspect-ratio: 4 / 3; background: var(--cream);
@@ -84,18 +116,20 @@ body {
 }
 .add-btn {
   margin-top: auto; background: var(--orange); color: #fff;
-  border: 0; border-radius: 12px; padding: 11px;
+  border: 0; border-radius: 999px; padding: 11px;
   font-size: 15px; font-weight: 700; cursor: pointer;
 }
+.add-btn:active { transform: scale(.97); }
 .add-btn:disabled { background: #C9C2B4; cursor: not-allowed; }
 .cart-panel {
-  background: #fff; border-radius: 16px; padding: 16px;
-  margin-top: 20px; box-shadow: 0 1px 4px rgba(5, 28, 69, .12);
+  background: #fff; border-radius: 20px; padding: 20px;
+  margin-top: 20px; box-shadow: 0 2px 10px rgba(5, 28, 69, .08);
 }
+.cart-panel h2 { margin: 0 0 4px; }
 .cart-item {
   display: flex; justify-content: space-between;
-  align-items: center; padding: 8px 0;
-  border-bottom: 1px solid #F0E7D6;
+  align-items: center; padding: 10px 0;
+  border-bottom: 1px solid var(--garis);
 }
 .jumlah-btn {
   width: 34px; height: 34px; border-radius: 50%;
@@ -116,16 +150,21 @@ form input[type='text'], form input:not([type]) {
   width: 100%; padding: 12px; font-size: 16px;
   border: 1px solid #E3D5BD; border-radius: 12px; margin-top: 6px;
 }
-fieldset { border: 1px solid #F0E7D6; border-radius: 12px;
+#namaPelanggan:focus {
+  outline: none; border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(253, 107, 22, .18);
+}
+fieldset { border: 1px solid var(--garis); border-radius: 12px;
   margin: 12px 0; }
 .radio { font-weight: 400 !important; }
 .cta {
   display: block; width: 100%; text-align: center;
   background: var(--orange); color: #fff; border: 0;
-  border-radius: 12px; padding: 14px; font-size: 16px;
+  border-radius: 999px; padding: 15px; font-size: 16px;
   font-weight: 800; cursor: pointer; margin-top: 14px;
   text-decoration: none;
 }
+.cta:active { transform: scale(.98); }
 .cta:disabled { background: #C9C2B4; }
 .cta.secondary { background: var(--navy); }
 .order-code {
@@ -137,3 +176,29 @@ fieldset { border: 1px solid #F0E7D6; border-radius: 12px;
   margin: 10px auto; }
 .foot { text-align: center; color: var(--brown);
   font-size: 13px; padding: 20px 16px 32px; }
+
+/* Bar keranjang melayang: hanya di HP (lebar < 720px), muncul
+   begitu keranjang berisi. Di desktop panel keranjang sudah
+   terlihat, jadi bar disembunyikan. */
+.cart-bar { display: none; }
+@media (max-width: 719px) {
+  body { padding-bottom: 84px; }
+  .cart-bar:not(.hidden) {
+    position: fixed; left: 12px; right: 12px; bottom: 12px;
+    z-index: 10;
+    display: flex; justify-content: space-between;
+    align-items: center; gap: 12px;
+    background: var(--navy); color: #fff;
+    border-radius: 16px; padding: 12px 12px 12px 18px;
+    box-shadow: 0 8px 24px rgba(5, 28, 69, .35);
+  }
+  .cart-bar-info { display: flex; flex-direction: column; }
+  .cart-bar-info strong { font-size: 14px; }
+  .cart-bar-info span { font-size: 15px; font-weight: 700; }
+  .cart-bar-btn {
+    background: var(--orange); color: #fff; border: 0;
+    border-radius: 999px; padding: 12px 18px;
+    font-size: 15px; font-weight: 800; cursor: pointer;
+    white-space: nowrap;
+  }
+}
