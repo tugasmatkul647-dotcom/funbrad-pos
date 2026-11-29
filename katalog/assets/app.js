@@ -61,6 +61,25 @@
     });
   }
 
+  // Nama dan logo kedai untuk header. Dibaca tanpa login
+  // (kebijakan gerai_baca_publik + GRANT kolom nama/url_logo
+  // untuk anon), jadi dipanggil apa pun status token meja.
+  // Kalau gagal, header tetap menampilkan "FunBRAD".
+  function loadGerai() {
+    rest('gerai?select=nama,url_logo&limit=1')
+      .then(function (rows) {
+        if (!rows || !rows.length) return;
+        var g = rows[0];
+        if (g.nama) el('namaKedai').textContent = g.nama;
+        if (g.url_logo) {
+          var img = el('logoKedai');
+          img.src = g.url_logo;
+          img.classList.remove('hidden');
+        }
+      })
+      .catch(function () { /* header memakai nama bawaan */ });
+  }
+
   function loadCatalog() {
     if (!tokenMeja || tokenMeja.length < 32) {
       el('infoMeja').textContent = 'QR meja tidak dikenal';
@@ -285,5 +304,6 @@
     });
   });
 
+  loadGerai();
   loadCatalog();
 })();
