@@ -1,19 +1,38 @@
 // Katalog pelanggan: memuat kategori dan produk aktif lewat
 // REST Supabase (RLS anon hanya membaca data aktif), menyimpan
 // keranjang di perangkat, dan mengirim pesanan ke Edge
-// Function create-pelanggan-order. Website TIDAK menulis tabel
+// Function create-customer-order. Website TIDAK menulis tabel
 // pesanan dan TIDAK menghitung total resmi.
 (function () {
   var cfg = window.FUNBRAD_CONFIG;
   var params = new URLSearchParams(location.search);
   var tokenMeja = params.get('meja') || '';
 
+  // Keranjang disimpan di perangkat (localStorage) supaya tidak
+  // hilang bila halaman dimuat ulang; dibersihkan setelah
+  // pesanan berhasil dikirim.
+  var kunciKeranjang = 'funbrad_keranjang';
+  function muatKeranjang() {
+    try {
+      var simpan = JSON.parse(
+        localStorage.getItem(kunciKeranjang) || '{}');
+      if (simpan && typeof simpan === 'object') return simpan;
+    } catch (e) { /* penyimpanan tidak tersedia / rusak */ }
+    return {};
+  }
+  function simpanKeranjang() {
+    try {
+      localStorage.setItem(kunciKeranjang,
+        JSON.stringify(state.cart));
+    } catch (e) { /* penyimpanan tidak tersedia */ }
+  }
+
   var state = {
     kategori: [],
     produk: [],
     kategoriId: null,
     query: '',
-    cart: {} // produk_id -> jumlah
+    cart: muatKeranjang() // produk_id -> jumlah
   };
 
   var el = function (id) { return document.getElementById(id); };
@@ -25,6 +44,9 @@
     var box = el('alertBox');
     box.textContent = msg;
     box.classList.remove('hidden');
+    if (box.scrollIntoView) {
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   }
 
   function rest(path) {
@@ -44,6 +66,7 @@
       el('infoMeja').textContent = 'QR meja tidak dikenal';
       showAlert('Halaman ini harus dibuka dengan memindai QR di ' +
         'meja kedai. Token meja tidak ditemukan atau tidak sah.');
+      el('checkoutBtn').disabled = true;
       return;
     }
     el('infoMeja').textContent = 'Pesanan dari meja kedai';
@@ -104,7 +127,7 @@
       card.innerHTML =
         (p.url_gambar
           ? '<img alt="" src="' + p.url_gambar + '">'
-          : '<img alt="">') +
+          : '<div class="tanpa-foto">FunBRAD</div>') +
         '<div class="body"><h3></h3>' +
         '<div class="harga"></div>' +
         (out ? '<div class="stok-out">Stok habis</div>' : '') +
@@ -169,6 +192,7 @@
       box.appendChild(row);
     });
     el('cartSubtotal').textContent = rp.format(subtotal);
+    simpanKeranjang();
   }
 
   el('searchInput').addEventListener('input', function (ev) {
@@ -189,13 +213,13 @@
       return;
     }
     var jenisPesanan = document.querySelector(
-      'input[nama="jenisPesanan"]:checked').value;
+      'input[name="jenisPesanan"]:checked').value;
     var payMethod = document.querySelector(
-      'input[nama="payMethod"]:checked').value;
+      'input[name="payMethod"]:checked').value;
     var btn = el('checkoutBtn');
     btn.disabled = true;
     btn.textContent = 'Mengirim pesanan...';
-    fetch(cfg.functionsBase + '/create-pelanggan-order', {
+    fetch(cfg.functionsBase + '/create-customer-order', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -220,7 +244,7 @@
       });
     }).then(function (order) {
       if (payMethod === 'qris') {
-        return fetch(cfg.functionsBase + '/create-qris-pembayaran', {
+        return fetch(cfg.functionsBase + '/create-qris-payment', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -246,7 +270,10 @@
       try {
         sessionStorage.setItem(
           'funbrad_last_order', JSON.stringify(order));
-      } catch (e) { /* sessionStorage tidak tersedia */ }
+        // Pesanan berhasil: keranjang tersimpan dihapus.
+        state.cart = {};
+        localStorage.removeItem(kunciKeranjang);
+      } catch (e) { /* penyimpanan tidak tersedia */ }
       location.href = 'konfirmasi.html?kode=' +
         encodeURIComponent(order.kode_pesanan) +
         '&meja=' + encodeURIComponent(tokenMeja);
