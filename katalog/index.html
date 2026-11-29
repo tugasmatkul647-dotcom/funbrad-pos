@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FunBRAD - Katalog dan Pemesanan</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">FunBRAD</div>
+    <div id="infoMeja" class="table-info">Memuat meja...</div>
+  </header>
+
+  <main class="wrap">
+    <section id="alertBox" class="alert hidden"></section>
+
+    <section>
+      <div id="categoryBar" class="chips"></div>
+      <div class="search-row">
+        <input id="searchInput" type="search"
+               placeholder="Cari menu...">
+      </div>
+      <div id="productGrid" class="grid"></div>
+      <p id="emptyState" class="empty hidden">
+        Tidak ada menu yang cocok. Coba kata kunci atau kategori lain.
+      </p>
+    </section>
+
+    <section class="cart-panel" id="cartPanel">
+      <h2>Keranjang</h2>
+      <div id="cartItems"></div>
+      <p id="cartEmpty" class="empty">Keranjang masih kosong.</p>
+      <div class="row-between">
+        <span>Perkiraan subtotal</span>
+        <strong id="cartSubtotal">Rp0</strong>
+      </div>
+      <p class="catatan">
+        Total resmi (termasuk diskon dan pajak, bila ada) dihitung
+        server dan ditampilkan pada halaman konfirmasi.
+      </p>
+
+      <form id="checkoutForm">
+        <label>Nama Anda (wajib)
+          <input id="namaPelanggan" required minlength="2"
+                 maxlength="60" placeholder="Mis. Sinta">
+        </label>
+        <fieldset>
+          <legend>Cara menikmati</legend>
+          <label class="radio">
+            <input type="radio" name="jenisPesanan"
+                   value="makan_di_tempat" checked> Makan di tempat
+          </label>
+          <label class="radio">
+            <input type="radio" name="jenisPesanan"
+                   value="bawa_pulang"> Bawa pulang
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>Pembayaran</legend>
+          <label class="radio">
+            <input type="radio" name="payMethod"
+                   value="tunai" checked> Tunai di kasir
+          </label>
+          <label class="radio">
+            <input type="radio" name="payMethod"
+                   value="qris"> QRIS
+          </label>
+        </fieldset>
+        <button id="checkoutBtn" type="submit" class="cta">
+          Kirim pesanan
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="foot">
+    Pesanan dari halaman ini hanya berlaku di area kedai.
+    Simpan nomor pesanan Anda dan sebutkan di kasir.
+  </footer>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

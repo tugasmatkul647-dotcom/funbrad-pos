@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FunBRAD - Konfirmasi Pesanan</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">FunBRAD</div>
+    <div class="table-info">Konfirmasi pesanan</div>
+  </header>
+  <main class="wrap">
+    <section class="cart-panel">
+      <h2>Pesanan diterima</h2>
+      <p>Nomor pesanan Anda:</p>
+      <div id="kodePesanan" class="order-code">-</div>
+      <div id="qrisBox" class="hidden">
+        <p>Bayar dengan QRIS sebelum waktu habis:</p>
+        <img id="qrisImg" alt="Kode QR pembayaran QRIS"
+             class="qris-img">
+        <p id="qrisExpiry" class="catatan"></p>
+        <p class="catatan">
+          Setelah pembayaran terverifikasi server, kasir akan
+          memproses pesanan Anda. Halaman ini tidak melacak
+          status pesanan; kasir akan memanggil nama Anda.
+        </p>
+      </div>
+      <div id="cashBox" class="hidden">
+        <p>
+          Silakan ke kasir, sebutkan nomor pesanan dan nama Anda,
+          lalu bayar tunai. Pesanan diproses setelah pembayaran
+          diterima kasir.
+        </p>
+      </div>
+      <p id="totalLine" class="row-between"></p>
+      <a class="cta secondary" href="index.html" id="backLink">
+        Kembali ke katalog
+      </a>
+    </section>
+  </main>
+  <script src="assets/config.js"></script>
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var data = null;
+      try {
+        data = JSON.parse(
+          sessionStorage.getItem('funbrad_last_order') || 'null');
+      } catch (e) { data = null; }
+      var kode = q.get('kode') || (data && data.kode_pesanan) || '-';
+      document.getElementById('kodePesanan').textContent = kode;
+      if (data && data.total_bayar != null) {
+        document.getElementById('totalLine').innerHTML =
+          '<span>Total resmi</span><strong>' +
+          new Intl.NumberFormat('id-ID', {
+            style: 'currency', currency: 'IDR',
+            maximumFractionDigits: 0
+          }).format(data.total_bayar) + '</strong>';
+      }
+      if (data && data.metode_pembayaran === 'qris' && data.url_qris) {
+        document.getElementById('qrisBox')
+          .classList.remove('hidden');
+        document.getElementById('qrisImg').src = data.url_qris;
+        if (data.qris_expired_at) {
+          document.getElementById('qrisExpiry').textContent =
+            'Berlaku sampai ' + data.qris_expired_at;
+        }
+      } else {
+        document.getElementById('cashBox')
+          .classList.remove('hidden');
+      }
+      var meja = q.get('meja');
+      if (meja) {
+        document.getElementById('backLink').href =
+          'index.html?meja=' + encodeURIComponent(meja);
+      }
+    })();
+  </script>
+</body>
+</html>
