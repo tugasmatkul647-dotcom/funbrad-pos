@@ -126,6 +126,13 @@ body {
   margin-top: 20px; box-shadow: 0 2px 10px rgba(5, 28, 69, .08);
 }
 .cart-panel h2 { margin: 0 0 4px; }
+/* Handle dan tombol tutup bottom sheet: hanya tampil di HP,
+   di desktop panel keranjang tampil biasa tanpa keduanya. */
+.sheet-handle, .sheet-close { display: none; }
+.sheet-head {
+  display: flex; justify-content: space-between;
+  align-items: center;
+}
 .cart-item {
   display: flex; justify-content: space-between;
   align-items: center; padding: 10px 0;
@@ -181,8 +188,38 @@ fieldset { border: 1px solid var(--garis); border-radius: 12px;
    begitu keranjang berisi. Di desktop panel keranjang sudah
    terlihat, jadi bar disembunyikan. */
 .cart-bar { display: none; }
+/* Bottom sheet keranjang (khusus HP): panel keranjang lepas
+   dari alur halaman dan bersembunyi di bawah layar; saat dibuka
+   (class .open) ia naik dari bawah. Latar gelap menutupi
+   halaman di belakangnya; halaman tidak bisa di-scroll
+   selama sheet terbuka. */
+.sheet-backdrop { display: none; }
 @media (max-width: 719px) {
   body { padding-bottom: 84px; }
+  body.sheet-open { overflow: hidden; }
+  .cart-panel {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    margin-top: 0; border-radius: 20px 20px 0 0;
+    max-height: 88vh; overflow-y: auto; overscroll-behavior: contain;
+    transform: translateY(105%);
+    transition: transform .28s ease;
+    box-shadow: 0 -8px 32px rgba(5, 28, 69, .25);
+  }
+  .cart-panel.open { transform: translateY(0); }
+  .sheet-backdrop:not(.hidden) {
+    display: block; position: fixed; inset: 0; z-index: 15;
+    background: rgba(5, 28, 69, .45);
+  }
+  .sheet-handle {
+    display: block; width: 40px; height: 5px; border-radius: 999px;
+    background: #E3D5BD; margin: 0 auto 10px;
+  }
+  .sheet-close {
+    display: block; width: 36px; height: 36px; border-radius: 50%;
+    border: 0; background: var(--cream); color: var(--navy);
+    font-size: 22px; line-height: 1; cursor: pointer;
+    flex-shrink: 0;
+  }
   .cart-bar:not(.hidden) {
     position: fixed; left: 12px; right: 12px; bottom: 12px;
     z-index: 10;

@@ -41,12 +41,47 @@
   });
 
   function showAlert(msg) {
+    // Bila bottom sheet keranjang sedang terbuka (HP), pesan
+    // tampil di dalam sheet supaya terlihat; kalau tidak,
+    // tampil di kotak alert atas halaman seperti biasa.
+    if (sheetTerbuka()) {
+      var sa = el('sheetAlert');
+      sa.textContent = msg;
+      sa.classList.remove('hidden');
+      el('cartPanel').scrollTop = 0;
+      return;
+    }
     var box = el('alertBox');
     box.textContent = msg;
     box.classList.remove('hidden');
     if (box.scrollIntoView) {
       box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
+  }
+
+  // Bottom sheet keranjang (khusus HP): panel naik dari bawah.
+  function sheetTerbuka() {
+    return el('cartPanel').classList.contains('open');
+  }
+  function bukaSheet() {
+    // Di desktop panel keranjang sudah terlihat di halaman,
+    // jadi cukup lompat ke panel; sheet hanya untuk HP.
+    if (window.innerWidth >= 720) {
+      el('cartPanel').scrollIntoView({
+        behavior: 'smooth', block: 'start'
+      });
+      return;
+    }
+    el('sheetAlert').classList.add('hidden');
+    el('cartPanel').classList.add('open');
+    el('sheetBackdrop').classList.remove('hidden');
+    document.body.classList.add('sheet-open');
+  }
+  function tutupSheet() {
+    el('cartPanel').classList.remove('open');
+    el('sheetBackdrop').classList.add('hidden');
+    document.body.classList.remove('sheet-open');
+    el('sheetAlert').classList.add('hidden');
   }
 
   function rest(path) {
@@ -228,6 +263,9 @@
     el('cartBarCount').textContent = count + ' item';
     el('cartBarTotal').textContent = rp.format(subtotal);
     el('cartBar').classList.toggle('hidden', count === 0);
+    // Keranjang habis saat sheet terbuka: sheet menutup sendiri
+    // karena tidak ada lagi yang bisa di-checkout.
+    if (count === 0 && sheetTerbuka()) tutupSheet();
     simpanKeranjang();
   }
 
@@ -321,11 +359,12 @@
     });
   });
 
-  el('cartBarBtn').onclick = function () {
-    el('cartPanel').scrollIntoView({
-      behavior: 'smooth', block: 'start'
-    });
-  };
+  el('cartBarBtn').onclick = bukaSheet;
+  el('sheetClose').onclick = tutupSheet;
+  el('sheetBackdrop').onclick = tutupSheet;
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') tutupSheet();
+  });
 
   loadGerai();
   loadCatalog();

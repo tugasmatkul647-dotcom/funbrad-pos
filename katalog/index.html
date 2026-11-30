@@ -40,8 +40,17 @@
       </p>
     </section>
 
+    <!-- Panel keranjang: di desktop tampil biasa di bawah katalog;
+         di HP menjadi bottom sheet yang muncul dari bawah saat
+         tombol "Lihat Keranjang" diketuk (lihat styles.css). -->
     <section class="cart-panel" id="cartPanel">
-      <h2>Keranjang</h2>
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h2>Keranjang</h2>
+        <button id="sheetClose" class="sheet-close" type="button"
+                aria-label="Tutup keranjang">&times;</button>
+      </div>
+      <p id="sheetAlert" class="alert hidden"></p>
       <div id="cartItems"></div>
       <p id="cartEmpty" class="empty">Keranjang masih kosong.</p>
       <div class="row-between">
@@ -88,8 +97,11 @@
     Simpan nomor pesanan Anda dan sebutkan di kasir.
   </footer>
 
+  <!-- Latar gelap di belakang bottom sheet (khusus HP). -->
+  <div id="sheetBackdrop" class="sheet-backdrop hidden"></div>
+
   <!-- Bar keranjang melayang (khusus HP): muncul begitu ada isi
-       keranjang, ketuk untuk lompat ke panel keranjang di bawah. -->
+       keranjang, ketuk untuk membuka keranjang dari bawah. -->
   <div id="cartBar" class="cart-bar hidden">
     <div class="cart-bar-info">
       <strong id="cartBarCount">0 item</strong>
